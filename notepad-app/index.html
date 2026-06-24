@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#5a68ff" />
+  <meta name="description" content="Aplikasi catatan mobile offline dengan kalender, tanggal, waktu, dan hari real-time." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>NOTAPAD</title>
+</head>
+<body>
+  <main class="phone-shell" aria-label="Aplikasi catatan mobile">
+    <section class="app-screen is-locked is-loading" id="appScreen">
+      <section class="splash-view" id="splashView" aria-label="Loading aplikasi">
+        <div class="splash-content">
+          <div class="splash-logo-wrap">
+            <img class="splash-logo" src="assets/notapad-logo.png" alt="Logo aplikasi NOTAPAD" />
+          </div>
+          <img class="splash-title-image" src="assets/notapad-title.png" alt="NOTAPAD - Catat Ide & Tugas Anda" />
+          <div class="splash-loader" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      </section>
+
+      <section class="login-view" id="loginView" aria-label="Halaman login">
+        <form class="login-card" id="loginForm">
+          <div class="login-logo" aria-hidden="true">✦</div>
+          <p class="login-kicker">Selamat datang</p>
+          <h1>Masuk Catatan</h1>
+          <p class="login-desc">Login terlebih dahulu untuk membuka catatan, kalender, tanggal, hari, dan waktu real-time.</p>
+
+          <label>
+            <span>Nama pengguna</span>
+            <input id="loginName" type="text" maxlength="20" placeholder="Contoh: Wawan" autocomplete="name" required />
+          </label>
+          <label>
+            <span>PIN aplikasi</span>
+            <input id="loginPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Minimal 4 angka" autocomplete="current-password" required />
+          </label>
+          <p class="login-error" id="loginError" role="alert"></p>
+          <button class="login-button" type="submit">Masuk Sekarang</button>
+          <small>Mode offline: data login disimpan lokal di perangkat.</small>
+        </form>
+      </section>
+
+      <section class="page active" data-page="home" aria-label="Halaman utama">
+        <div class="top-area">
+          <div>
+            <p class="greeting" id="greetingText">Selamat pagi, Wawan</p>
+            <h1>Catatan Saya</h1>
+          </div>
+          <button class="avatar" type="button" aria-label="Buka profil akun" id="avatarButton">
+            <img id="avatarImage" alt="" />
+            <span id="avatarInitial">W</span>
+          </button>
+        </div>
+
+        <label class="search-box" aria-label="Cari catatan">
+          <span aria-hidden="true">🔍</span>
+          <input id="searchInput" type="search" placeholder="Cari catatan..." autocomplete="off" />
+          <button class="clear-search" type="button" id="clearSearch" aria-label="Bersihkan pencarian">×</button>
+        </label>
+
+        <div class="chips" role="tablist" aria-label="Kategori catatan">
+          <button class="chip active" data-filter="Semua" type="button">Semua</button>
+          <button class="chip" data-filter="Tugas" type="button">Tugas</button>
+          <button class="chip" data-filter="Ide" type="button">Ide</button>
+          <button class="chip" data-filter="Penting" type="button">Penting</button>
+          <button class="chip" data-filter="Arsip" type="button">Arsip</button>
+        </div>
+
+        <div class="section-title-row">
+          <h2>Terbaru</h2>
+          <button class="link-button" type="button" data-go="notes">Lihat semua</button>
+        </div>
+
+        <div id="featuredNote" class="featured-note"></div>
+        <div id="homeNoteGrid" class="note-grid"></div>
+      </section>
+
+      <section class="page" data-page="notes" aria-label="Halaman catatan">
+        <div class="sub-header">
+          <div>
+            <p class="greeting">Semua data tersimpan offline</p>
+            <h1>Daftar Catatan</h1>
+          </div>
+          <button class="small-round" type="button" id="sortButton" aria-label="Urutkan catatan">⇅</button>
+        </div>
+        <label class="search-box slim" aria-label="Cari catatan lengkap">
+          <span aria-hidden="true">🔍</span>
+          <input id="notesSearchInput" type="search" placeholder="Cari judul atau isi catatan..." autocomplete="off" />
+        </label>
+        <div class="chips scroll" role="tablist" aria-label="Kategori catatan lengkap">
+          <button class="chip notes-chip active" data-filter="Semua" type="button">Semua</button>
+          <button class="chip notes-chip" data-filter="Tugas" type="button">Tugas</button>
+          <button class="chip notes-chip" data-filter="Ide" type="button">Ide</button>
+          <button class="chip notes-chip" data-filter="Penting" type="button">Penting</button>
+          <button class="chip notes-chip" data-filter="Arsip" type="button">Arsip</button>
+        </div>
+        <div id="notesList" class="notes-list"></div>
+      </section>
+
+      <section class="page" data-page="calendar" aria-label="Halaman kalender">
+        <div class="sub-header">
+          <div>
+            <p class="greeting" id="todayLongText">Hari ini</p>
+            <h1>Kalender</h1>
+          </div>
+          <button class="small-round" type="button" id="goTodayButton" aria-label="Ke hari ini">⌂</button>
+        </div>
+
+        <article class="live-card">
+          <div>
+            <span class="muted-label">Tanggal & waktu real-time</span>
+            <strong id="liveDateText">-</strong>
+            <p id="liveClockText">-</p>
+          </div>
+          <div class="live-badge" id="liveDayText">-</div>
+        </article>
+
+        <article class="calendar-card">
+          <div class="calendar-head">
+            <button id="prevMonth" type="button" aria-label="Bulan sebelumnya">‹</button>
+            <strong id="monthLabel">Bulan</strong>
+            <button id="nextMonth" type="button" aria-label="Bulan berikutnya">›</button>
+          </div>
+          <div class="weekdays" aria-hidden="true">
+            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </article>
+
+        <div class="section-title-row compact">
+          <h2 id="selectedDateTitle">Catatan tanggal ini</h2>
+        </div>
+        <div id="selectedDateNotes" class="selected-notes"></div>
+      </section>
+
+      <section class="page" data-page="settings" aria-label="Halaman setelan">
+        <div class="sub-header">
+          <div>
+            <p class="greeting">Atur aplikasi sesuai kebutuhan</p>
+            <h1>Setelan</h1>
+          </div>
+        </div>
+
+        <article class="settings-card system-settings-card">
+          <div class="settings-card-title">
+            <h2>Setelan sistem aplikasi</h2>
+            <p>Mode tampilan dan ukuran teks langsung tersimpan otomatis setelah dipilih.</p>
+          </div>
+          <label>
+            <span>Mode tampilan</span>
+            <select id="themeSetting">
+              <option value="light">Terang</option>
+              <option value="dark">Gelap</option>
+            </select>
+          </label>
+          <label>
+            <span>Ukuran teks</span>
+            <select id="textSizeSetting">
+              <option value="normal">Normal</option>
+              <option value="large">Besar</option>
+            </select>
+          </label>
+          <p class="auto-save-hint">Tidak perlu tombol simpan. Pilihan ini otomatis tersimpan di perangkat.</p>
+        </article>
+
+        <article class="settings-card notification-settings-card">
+          <div class="settings-card-title">
+            <h2>Notifikasi NOTAPAD</h2>
+            <p>Aktifkan izin notifikasi agar NOTAPAD dapat muncul di antrean notifikasi Android.</p>
+          </div>
+          <div class="notification-status" id="notificationStatus">Status notifikasi belum diperiksa.</div>
+          <div class="notification-actions">
+            <button class="primary-button" type="button" id="enableNotificationsButton">Aktifkan notifikasi</button>
+            <button class="ghost-button" type="button" id="testNotificationButton">Tes notifikasi</button>
+          </div>
+          <p class="notification-hint">Jika notifikasi dimatikan dari pengaturan aplikasi Android, NOTAPAD tidak akan mengirim notifikasi sampai izin diaktifkan kembali.</p>
+        </article>
+
+        <article class="info-card">
+          <h2>Fitur aplikasi</h2>
+          <p>Catatan tersimpan otomatis di penyimpanan lokal browser, bisa berjalan offline, memiliki kalender, hari, tanggal, dan jam yang berubah secara real-time.</p>
+        </article>
+      </section>
+
+      <button class="fab" type="button" id="openNoteModal" aria-label="Tambah catatan">+</button>
+
+      <nav class="bottom-nav" aria-label="Navigasi utama">
+        <button class="nav-item active" data-target="home" type="button"><span>🏠</span><b>Home</b></button>
+        <button class="nav-item" data-target="notes" type="button"><span>📝</span><b>Catatan</b></button>
+        <button class="nav-item" data-target="calendar" type="button"><span>🗓️</span><b>Kalender</b></button>
+        <button class="nav-item" data-target="settings" type="button"><span>⚙️</span><b>Setelan</b></button>
+      </nav>
+    </section>
+  </main>
+
+  <dialog class="note-dialog" id="noteDialog">
+    <form method="dialog" class="note-form" id="noteForm">
+      <button class="modal-handle" id="noteSheetHandle" type="button" aria-label="Geser ke bawah untuk menutup panel tambah catatan"></button>
+      <div class="modal-title-row">
+        <h2 id="modalTitle">Tambah Catatan</h2>
+        <button type="button" class="icon-button" id="closeModal" aria-label="Tutup">×</button>
+      </div>
+      <input type="hidden" id="noteId" />
+      <label>
+        <span>Judul</span>
+        <input id="noteTitle" type="text" required maxlength="50" placeholder="Contoh: Checklist UI" />
+      </label>
+      <label>
+        <span>Isi catatan</span>
+        <textarea id="noteBody" rows="4" required maxlength="240" placeholder="Tulis catatan kamu di sini..."></textarea>
+      </label>
+      <div class="form-row">
+        <label>
+          <span>Kategori</span>
+          <select id="noteCategory">
+            <option>Tugas</option>
+            <option>Ide</option>
+            <option>Penting</option>
+            <option>Arsip</option>
+          </select>
+        </label>
+        <label>
+          <span>Tanggal</span>
+          <input id="noteDate" type="date" required />
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="danger-button" type="button" id="deleteNoteButton">Hapus</button>
+        <button class="primary-button" value="save" type="submit">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="profile-dialog" id="profileDialog">
+    <form method="dialog" class="profile-form" id="profileForm">
+      <div class="modal-title-row">
+        <div>
+          <p class="profile-kicker">Informasi akun</p>
+          <h2>Profil Saya</h2>
+        </div>
+        <button type="button" class="icon-button" id="closeProfileDialog" aria-label="Tutup profil">×</button>
+      </div>
+
+      <div class="profile-photo-area">
+        <div class="profile-photo-wrap">
+          <button class="profile-photo-button" type="button" id="choosePhotoButton" aria-label="Ganti foto profil dari galeri">
+            <img id="profilePreview" alt="Preview foto profil" />
+            <span id="profileInitial">W</span>
+            <small>Ganti foto</small>
+          </button>
+          <button class="photo-remove-button" type="button" id="removePhotoButton" aria-label="Hapus foto profil" title="Hapus foto profil">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4h6m-8 4h10m-9 0 .7 11.1A2 2 0 0 0 10.7 21h2.6a2 2 0 0 0 2-1.9L16 8M10 11v6m4-6v6" />
+            </svg>
+          </button>
+        </div>
+        <input id="profilePhotoInput" type="file" accept="image/*" hidden />
+        <p>Ambil foto dari galeri HP untuk mengganti foto profil akun.</p>
+      </div>
+
+      <label>
+        <span>Nama pengguna</span>
+        <input id="profileName" type="text" maxlength="24" placeholder="Nama pengguna" required />
+      </label>
+      <label>
+        <span>Deskripsi</span>
+        <textarea id="profileDescription" rows="3" maxlength="140" placeholder="Tulis deskripsi atau bio akun kamu..."></textarea>
+      </label>
+
+      <div class="account-data-box" id="accountInfo">Data akun tersimpan lokal di perangkat.</div>
+
+      <div class="profile-actions">
+        <button class="ghost-button" type="button" id="profileLogoutButton">Logout</button>
+        <button class="primary-button" type="submit">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="removePhotoDialog">
+    <div class="confirm-card">
+      <h2>Hapus foto profil?</h2>
+      <p>Apakah anda yakin untuk menghapusnya?</p>
+      <div class="confirm-actions">
+        <button class="confirm-cancel-button" type="button" id="cancelRemovePhoto">Tidak</button>
+        <button class="confirm-delete-button" type="button" id="confirmRemovePhoto">Iya, hapus</button>
+      </div>
+    </div>
+  </dialog>
+
+  <audio id="notificationSound" src="assets/auughhh.mp3" preload="auto"></audio>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
